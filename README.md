@@ -12,9 +12,26 @@ This package is designed to be used as a standalone server or imported by a gate
 *   **Analysis:** Analyze issues with AI prompts.
 *   **Shell:** Execute safe git commands in WSL (`run_safe_shell`).
 
+## 📦 Installation
+
+```bash
+npm install @boringstudio_org/gitea-mcp
+```
+
 ## 🚀 Usage
 
-### Standalone
+### Via NPX (Recommended)
+```bash
+# Configure environment variables
+export GITEA_TOKEN=your_token
+# Optional: Defaults to https://git.boringstudio.by/api/v1
+export GITEA_API_URL=https://git.your-instance.com/api/v1
+
+# Run
+npx @boringstudio_org/gitea-mcp
+```
+
+### Standalone (From Source)
 ```bash
 # Install dependencies
 npm install
@@ -30,6 +47,7 @@ node index.js
 ```javascript
 import { runGiteaServer } from "@boringstudio_org/gitea-mcp";
 // Ensure environment variables are set
+runGiteaServer().catch(console.error);
 ```
 
 ## 📝 License
