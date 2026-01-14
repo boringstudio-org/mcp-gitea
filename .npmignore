@@ -1,0 +1,12 @@
+.idea/
+.git/
+.gitignore
+.env
+google.env
+.env.example
+run-memory.sh
+run-google-search.sh
+MCP_MEMORY_SCHEMA.md
+COMMIT_CONVENTIONS.md
+mcp-stable-config.json
+mcp-config.example.json

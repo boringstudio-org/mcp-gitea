@@ -1,0 +1,38 @@
+{
+  "name": "@boringstudio_org/gitea-mcp",
+  "version": "1.4.0",
+  "description": "A Gitea MCP Server for interacting with repositories, issues, and more.",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "gitea-mcp": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "release": "standard-version"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "axios": "^1.7.9",
+    "dotenv": "^17.2.3",
+    "zod": "^3.24.1"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://git.boringstudio.by/BoringStudio/mcp-gitea.git"
+  },
+  "keywords": [
+    "mcp",
+    "gitea",
+    "ai",
+    "llm",
+    "server"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "standard-version": "^9.5.0"
+  }
+}
