@@ -14,7 +14,7 @@ dotenv.config({ path: path.join(process.cwd(), ".env"), quiet: true });
 export async function runGiteaServer() {
     const server = new McpServer({
         name: "gitea-proxy-agent",
-        version: "1.6.0",
+        version: "1.5.0",
     });
 
     const GITEA_TOKEN = process.env.GITEA_TOKEN;
@@ -55,6 +55,24 @@ export async function runGiteaServer() {
             const msg = error.response?.data?.message || error.message;
             throw new Error(`Gitea API Error: ${msg}`);
         }
+    }
+
+    // Cache for labels: key="owner/repo", value={ timestamp, data }
+    const labelCache = new Map();
+    const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+    async function getRepoLabels(owner, repo) {
+        const key = `${owner}/${repo}`;
+        const now = Date.now();
+        const cached = labelCache.get(key);
+
+        if (cached && (now - cached.timestamp < CACHE_TTL)) {
+            return cached.data;
+        }
+
+        const labels = await giteaApi("GET", `/repos/${owner}/${repo}/labels`);
+        labelCache.set(key, { timestamp: now, data: labels });
+        return labels;
     }
 
     // --- RESOURCES ---
@@ -116,6 +134,23 @@ export async function runGiteaServer() {
     );
 
     // --- TOOLS ---
+
+    // Security: Allowed paths for run_safe_shell
+    const ALLOWED_PATHS = (process.env.MCP_ALLOWED_PATHS || process.cwd()).split(',').map(p => path.resolve(p.trim()));
+
+    function isPathAllowed(targetPath) {
+        const resolved = path.resolve(targetPath);
+        return ALLOWED_PATHS.some(allowed => resolved.startsWith(allowed));
+    }
+
+    // Security: Allowed git subcommands
+    const ALLOWED_GIT_COMMANDS = [
+        'status', 'add', 'commit', 'push', 'pull', 'diff', 'log', 'show',
+        'checkout', 'branch', 'merge', 'remote', 'fetch', 'clone', 'init',
+        'ls-files', 'ls-tree', 'rev-parse', 'clean', 'restore', 'rm', 'mv',
+        'reset', 'stash', 'grep'
+    ];
+
     server.tool(
         "run_safe_shell",
         "Execute a safe shell command (git only) in a specific directory",
@@ -127,6 +162,23 @@ export async function runGiteaServer() {
         async ({ cwd, command, args }) => {
             if (command !== 'git') {
                 return { content: [{ type: "text", text: "Error: Only 'git' commands are allowed." }], isError: true };
+            }
+
+            if (!isPathAllowed(cwd)) {
+                return { content: [{ type: "text", text: `Error: Access denied. Path '${cwd}' is not within allowed directories.` }], isError: true };
+            }
+
+            if (!args || args.length === 0) {
+                return { content: [{ type: "text", text: "Error: No git subcommand provided." }], isError: true };
+            }
+
+            const subcommand = args[0];
+            if (subcommand.startsWith('-')) {
+                return { content: [{ type: "text", text: "Error: Global git flags are not allowed. Start with a subcommand." }], isError: true };
+            }
+
+            if (!ALLOWED_GIT_COMMANDS.includes(subcommand)) {
+                return { content: [{ type: "text", text: `Error: Git subcommand '${subcommand}' is not allowed.` }], isError: true };
             }
 
             return new Promise((resolve) => {
@@ -267,7 +319,7 @@ export async function runGiteaServer() {
           repo: z.string()
         },
         async ({ owner, repo }) => {
-            const labels = await giteaApi("GET", `/repos/${owner}/${repo}/labels`);
+            const labels = await getRepoLabels(owner, repo);
             const formatted = labels.map(l => `${l.name} (ID: ${l.id})`).join("\n");
             return { content: [{ type: "text", text: formatted || "No labels found." }] };
         }
@@ -323,7 +375,7 @@ body: z.string().optional()
             if (body) payload.body = body;
 
             if (labels) {
-                const repoLabels = await giteaApi("GET", `/repos/${owner}/${repo}/labels`);
+                const repoLabels = await getRepoLabels(owner, repo);
                 const labelIds = labels.map(name => {
                     const found = repoLabels.find(l => l.name === name);
                     if (!found) throw new Error(`Label '${name}' not found in repository.`);
