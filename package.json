@@ -1,6 +1,6 @@
 {
   "name": "@boringstudio_org/gitea-mcp",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "A Gitea MCP Server for interacting with repositories, issues, and more.",
   "type": "module",
   "main": "index.js",
