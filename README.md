@@ -12,6 +12,11 @@ This package is designed to be used as a standalone server or imported by a gate
 *   **Analysis:** Analyze issues with AI prompts.
 *   **Shell:** Execute safe git commands in WSL (`run_safe_shell`).
 
+## 🔒 Security
+
+*   **Allowed Paths:** Restricted via `MCP_ALLOWED_PATHS` environment variable.
+*   **Git Safety:** Only whitelisted git subcommands are allowed. Global flags are blocked.
+
 ## 📦 Installation
 
 ```bash
