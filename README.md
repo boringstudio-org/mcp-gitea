@@ -29,8 +29,13 @@ npm install @boringstudio_org/gitea-mcp
 ```bash
 # Configure environment variables
 export GITEA_TOKEN=your_token
-# Optional: Defaults to https://git.boringstudio.by/api/v1
+# Optional: Defaults to https://git.your-instance.com/api/v1
 export GITEA_API_URL=https://git.your-instance.com/api/v1
+
+# Cloudflare Access (Optional)
+# If your Gitea instance is behind Cloudflare Zero Trust
+export CF_ID=your_cf_client_id
+export CF_SECRET=your_cf_client_secret
 
 # Run
 npx @boringstudio_org/gitea-mcp
@@ -42,7 +47,11 @@ npx @boringstudio_org/gitea-mcp
 npm install
 
 # Configure .env
-echo "Gitea_TOKEN=..." > .env
+echo "GITEA_TOKEN=..." > .env
+echo "GITEA_API_URL=..." >> .env
+# Optional: Cloudflare Access
+echo "CF_ID=..." >> .env
+echo "CF_SECRET=..." >> .env
 
 # Run
 node index.js
