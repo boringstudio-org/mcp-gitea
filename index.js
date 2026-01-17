@@ -7,6 +7,10 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from 'url';
 import { spawn } from "child_process";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const pkg = require("./package.json");
 
 // Load .env from the current working directory
 dotenv.config({ path: path.join(process.cwd(), ".env"), quiet: true });
@@ -14,11 +18,11 @@ dotenv.config({ path: path.join(process.cwd(), ".env"), quiet: true });
 export async function runGiteaServer() {
     const server = new McpServer({
         name: "gitea-proxy-agent",
-        version: "1.5.0",
+        version: pkg.version,
     });
 
     const GITEA_TOKEN = process.env.GITEA_TOKEN;
-    const BASE_URL = process.env.GITEA_API_URL || "https://git.boringstudio.by/api/v1";
+    const BASE_URL = process.env.GITEA_API_URL;
 
     if (!GITEA_TOKEN) {
         console.error("❌ Error: GITEA_TOKEN not found.");
